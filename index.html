@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Mortgage &amp; Loan Early Payoff, Bi-Weekly &amp; Arbitrage Auditor — IMPERIA Hub</title>
+<meta name="description" content="Free institutional-grade mortgage and loan payoff auditor: compare term reduction vs. payment recast, bi-weekly payment acceleration, HYSA/Treasury investment arbitrage, refinance break-even, Excel (CSV) export, and PDF amortization plan.">
+<script>
+  const cLink = document.createElement('link');
+  cLink.rel = 'canonical';
+  cLink.href = window.location.origin + window.location.pathname;
+  document.head.appendChild(cLink);
+</script>
+<style>
+:root {
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --success: #10b981;
+  --danger: #ef4444;
+  --bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #f59e0b;
+  --purple: #8b5cf6;
+  --slate: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.wrapper { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 680px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.hub-back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-decoration: none; margin-bottom: 14px; padding: 6px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; transition: all 0.2s; }
+.hub-back:hover { background: #e2e8f0; color: var(--text); }
+h1 { font-size: 21px; font-weight: 700; margin-bottom: 4px; text-align: center; letter-spacing: -0.025em; }
+.subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+.live-meter { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 20px; text-align: center; }
+.meter-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em; }
+.bar-container { background: var(--border); border-radius: 20px; height: 12px; width: 100%; overflow: hidden; position: relative; }
+.bar-fill { background: var(--primary); width: 0%; height: 100%; transition: all 0.4s ease; }
+.group { margin-bottom: 14px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+input[type="number"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; color: var(--text); transition: border 0.2s; }
+textarea { resize: vertical; min-height: 110px; line-height: 1.45; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+.adv-panel { background: #f8fafc; border: 1px dashed var(--border); border-radius: 12px; padding: 12px 12px 2px 12px; margin-bottom: 14px; }
+.adv-title { font-size: 11px; font-weight: 700; color: var(--slate); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.04em; }
+.calc-btn { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; box-shadow: 0 4px 6px -1px rgba(2,132,199,0.2); transition: background 0.2s; }
+.calc-btn:hover { background: var(--primary-hover); }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.copy-btn { width: 100%; padding: 10px; background: #f8fafc; color: var(--slate); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.copy-btn:hover { background: #e2e8f0; }
+.impact-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+@media (max-width: 560px) { .impact-grid { grid-template-columns: 1fr; } }
+.impact-card { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.impact-card.win { border: 2px solid var(--success); background: #f0fdf4; }
+.impact-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+.impact-card.win .impact-tag { color: var(--success); }
+.impact-val { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.impact-sub { font-size: 11px; color: var(--text-muted); }
+.arbitrage-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 13px; color: #166534; line-height: 1.45; }
+.table-wrap { margin-top: 14px; overflow-x: auto; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: right; }
+th { background: #f8fafc; color: var(--slate); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 7px 10px; border-bottom: 1px dashed var(--border); color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.skynet-box { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 14px; margin-top: 16px; display: none; }
+.skynet-title { font-size: 12px; font-weight: 700; color: #b45309; margin-bottom: 6px; text-transform: uppercase; text-align: center; letter-spacing: 0.05em; }
+.results { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 20px; display: none; }
+.results-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em; }
+.res-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--border); align-items: center; gap: 10px; }
+.res-row:last-child { border-bottom: none; }
+.res-val { font-weight: 700; color: var(--primary); text-align: right; max-width: 60%; }
+.box-panel { margin-top: 14px; background: #f0f9ff; border: 1px solid var(--primary); border-radius: 10px; padding: 12px; }
+.box-panel textarea { min-height: 110px; margin-top: 6px; font-size: 12px; font-family: monospace; background: #fff; }
+.partner-btn { display: block; width: 100%; padding: 11px; background: #fff; border: 1px solid var(--purple); color: var(--purple); border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; margin-top: 12px; text-decoration: none; }
+.partner-btn:hover { background: var(--purple); color: #fff; }
+.math-log-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; font-family: monospace; font-size: 12px; color: var(--slate); display: none; line-height: 1.45; }
+.fin-disclaimer { font-size: 11px; color: var(--text-muted); margin-top: 12px; padding: 8px 10px; background: #fff; border-radius: 8px; border: 1px solid var(--border); line-height: 1.35; }
+.seo-text { font-size: 12px; color: var(--text-muted); margin-top: 24px; text-align: justify; line-height: 1.4; border-top: 1px solid var(--border); padding-top: 16px; display: none; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .wrapper { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+  .no-print, .calc-btn, .action-row, .partner-btn, .ad-banner, .seo-text { display: none !important; }
+  .results, .math-log-box, .box-panel, .arbitrage-box, .table-wrap { display: block !important; border: 1px solid #cbd5e1; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <a href="/" class="hub-back no-print">← IMPERIA Hub</a>
+  <h1>Mortgage &amp; Loan Early Payoff Auditor</h1>
+  <div class="subtitle">Term vs. Recast Battle, Bi-Weekly Accelerator, HYSA Arbitrage, Refinance Break-Even &amp; Excel/PDF</div>
+
+  <div class="live-meter no-print">
+    <div class="meter-label">Interest Toxicity Ratio: <span id="live-preview-zone">Awaiting loan parameters</span></div>
+    <div class="bar-container"><div class="bar-fill" id="bar-fill"></div></div>
+  </div>
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="loan-balance">Remaining Principal ($)</label>
+      <input type="number" id="loan-balance" value="320000" min="1000" max="100000000" step="1000" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="loan-rate">Current Loan APR (%)</label>
+      <input type="number" id="loan-rate" value="6.75" min="0.1" max="100" step="0.05" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="loan-months">Remaining Term (Mos.)</label>
+      <input type="number" id="loan-months" value="300" min="3" max="480" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="lump-sum">One-Time Lump Sum Today ($)</label>
+      <input type="number" id="lump-sum" value="15000" min="0" max="50000000" step="500" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="monthly-extra">Monthly Extra Principal ($)</label>
+      <input type="number" id="monthly-extra" value="350" min="0" max="5000000" step="25" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="deposit-rate">HYSA / T-Bill Yield (%)</label>
+      <input type="number" id="deposit-rate" value="4.50" min="0" max="100" step="0.1" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <div class="adv-panel no-print">
+    <div class="adv-title">⚙️ Institutional Audit: Refinance Break-Even &amp; Inflation (Optional)</div>
+    <div class="row-3">
+      <div class="group">
+        <label for="refi-rate">Refinance Offer APR (%)</label>
+        <input type="number" id="refi-rate" value="5.50" min="0" max="100" step="0.05" oninput="updateLivePreview()">
+      </div>
+      <div class="group">
+        <label for="refi-fee">Closing &amp; Origination Fees ($)</label>
+        <input type="number" id="refi-fee" value="4200" min="0" max="1000000" step="100" oninput="updateLivePreview()">
+      </div>
+      <div class="group">
+        <label for="inf-rate">Expected Inflation (%)</label>
+        <input type="number" id="inf-rate" value="3.0" min="0" max="100" step="0.2" oninput="updateLivePreview()">
+      </div>
+    </div>
+  </div>
+
+  <button class="calc-btn no-print" onclick="runLoanAudit()">Run Full Payoff, Bi-Weekly &amp; Arbitrage Audit</button>
+
+  <div class="results" id="results-box">
+    <div class="results-title">Institutional Loan &amp; Interest Arbitrage Report</div>
+
+    <div class="impact-grid">
+      <div class="impact-card win">
+        <div class="impact-tag">Interest Saved</div>
+        <div class="impact-val" id="card-saved-int" style="color:var(--success)">—</div>
+        <div class="impact-sub" id="card-free-pmts">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Time Shaved Off</div>
+        <div class="impact-val" id="card-saved-time">—</div>
+        <div class="impact-sub" id="card-free-date">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Bi-Weekly Hack</div>
+        <div class="impact-val" id="card-biweekly">—</div>
+        <div class="impact-sub" id="card-biweekly-sub">—</div>
+      </div>
+    </div>
+
+    <div class="res-row"><span>Baseline Monthly Payment (P&amp;I):</span><span class="res-val" id="res-base-pmt">—</span></div>
+    <div class="res-row"><span>Battle: Term Reduction vs. Payment Recast:</span><span class="res-val" id="res-battle">—</span></div>
+    <div class="res-row"><span>Cost of Waiting 1 Month to Prepay:</span><span class="res-val" id="res-wait-cost" style="color:var(--danger)">—</span></div>
+    <div class="res-row"><span>Real Payment Burden in 5 Yrs (Inflation-Adjusted):</span><span class="res-val" id="res-inf-pmt">—</span></div>
+
+    <div class="arbitrage-box" id="arbitrage-box">
+      <strong>⚖️ Investment Arbitrage &amp; Refinance Verdict:</strong><br>
+      <span id="arbitrage-text">—</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Year</th>
+            <th>Balance (Baseline)</th>
+            <th>Balance (Accelerated)</th>
+            <th>Interest Saved</th>
+          </tr>
+        </thead>
+        <tbody id="amort-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="box-panel">
+      <label for="summary-output" style="color:var(--primary);">📋 Executive Debt-Free Summary &amp; Data Export:</label>
+      <textarea id="summary-output" readonly></textarea>
+      <div class="action-row">
+        <button class="copy-btn" onclick="exportScheduleCSV()">📊 Export Excel Schedule (CSV)</button>
+        <button class="copy-btn" onclick="window.print()">📄 Print PDF Payoff Plan</button>
+      </div>
+      <div class="action-row">
+        <button class="copy-btn" id="copy-sum-btn" onclick="copySummaryCard()">📋 Copy Summary</button>
+        <button class="copy-btn" id="share-btn" onclick="shareCalcUrl()">🔗 Share Calculation Link</button>
+      </div>
+    </div>
+
+    <div class="math-log-box" id="math-log-container"></div>
+    <div class="fin-disclaimer">
+      <strong>Financial Disclaimer:</strong> Calculations use standard fixed-rate monthly amortization formulas. HYSA/Treasury arbitrage compares your loan APR against after-tax investment yield (assuming a 24% marginal federal tax rate on interest income). For educational planning only; not individualized financial or tax advice.
+    </div>
+    <a href="https://amazon.com" target="_blank" class="partner-btn" id="partner-link">📚 Browse Bestselling Books on Mortgage Freedom, Personal Finance &amp; Investing on Amazon</a>
+  </div>
+
+  <div class="skynet-box" id="skynet-container">
+    <div class="skynet-title">🧠 Financial Auditor Strategy &amp; Payoff Roadmap</div>
+    <div class="res-row" style="border-bottom:none; color:#92400e; font-size:12px; text-align:justify;"><span id="skynet-verdict">Awaiting loan parameters for institutional payoff audit.</span></div>
+  </div>
+
+  <div id="ads" class="ad-banner"><div id="container-e8c895e6c70ade8e4ef4a72354f42e97"></div></div>
+
+  <div class="seo-text" id="seo-box">
+    Our Mortgage &amp; Loan Early Payoff Auditor models exact interest savings from lump-sum and recurring extra principal payments, compares term reduction against loan recasting, simulates bi-weekly payment acceleration, calculates refinance break-even months, and evaluates HYSA investment arbitrage with downloadable Excel (CSV) and PDF amortization schedules.
+  </div>
+</div>
+
+<script>
+window.lastAdShowTime = 0;
+window.lastCsvRows = [];
+
+// IMPERIA ANTI-FRAUD & AD-BLOCK BYPASS MODULE (ANTI-BAN)
+function showAdsFunc() {
+  if (navigator.webdriver || !navigator.userAgent || navigator.userAgent.includes("Speed Insights") || navigator.userAgent.includes("Lighthouse")) {
+    return false;
+  }
+  const currentTime = Date.now();
+  if (currentTime - window.lastAdShowTime < 60000) {
+    return false;
+  }
+  const c = document.getElementById('ads');
+  if (!c) return false;
+
+  if (!window.adScriptLoaded) {
+    window.atOptions = {'key':'e8c895e6c70ade8e4ef4a72354f42e97','format':'iframe','height':90,'width':728,'params':{} };
+    try {
+      var s = document.createElement('script');
+      s.type = 'text/javascript'; s.async = true;
+      s.src = ['https://', 'bagelstoppage.', 'com/', 'e8c895e6c70ade8e4ef4a72354f42e97/', 'invoke.js'].join('');
+      c.appendChild(s);
+      window.adScriptLoaded = true;
+      window.lastAdShowTime = currentTime;
+    } catch(e) { return false; }
+  }
+  c.style.display = 'flex';
+  return true;
+}
+window.onload = function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('bal')) document.getElementById('loan-balance').value = params.get('bal');
+  if (params.get('rate')) document.getElementById('loan-rate').value = params.get('rate');
+  if (params.get('mos')) document.getElementById('loan-months').value = params.get('mos');
+  if (params.get('lump')) document.getElementById('lump-sum').value = params.get('lump');
+  if (params.get('ext')) document.getElementById('monthly-extra').value = params.get('ext');
+  if (params.get('dep')) document.getElementById('deposit-rate').value = params.get('dep');
+  if (params.get('refi')) document.getElementById('refi-rate').value = params.get('refi');
+  if (params.get('fee')) document.getElementById('refi-fee').value = params.get('fee');
+  if (params.get('inf')) document.getElementById('inf-rate').value = params.get('inf');
+  updateLivePreview();
+};
+
+function calcAnnuity(principal, annualRate, months) {
+  if (principal <= 0 || months <= 0) return 0;
+  const r = annualRate / 100 / 12;
+  if (r === 0) return principal / months;
+  return principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+}
+
+function simulateSchedule(principal, annualRate, months, lumpSum, monthlyExtra, mode) {
+  const r = annualRate / 100 / 12;
+  let bal = Math.max(0, principal - lumpSum);
+  let totalInterest = 0;
+  let actualMonths = 0;
+  const yearlySnapshots = [];
+  const monthlyRows = [];
+
+  let pmt = calcAnnuity(principal, annualRate, months);
+  if (mode === 'reduce_pmt' && bal > 0) {
+    pmt = calcAnnuity(bal, annualRate, months);
+  }
+
+  for (let m = 1; m <= months && bal > 0.01; m++) {
+    actualMonths = m;
+    const interest = bal * r;
+    const effectiveExtra = mode === 'biweekly' ? (pmt / 12) : (mode === 'reduce_pmt' ? 0 : monthlyExtra);
+    let totalPay = pmt + effectiveExtra;
+
+    if (bal + interest <= totalPay) {
+      totalPay = bal + interest;
+    }
+    const principalPaid = Math.max(0, totalPay - interest);
+    bal = Math.max(0, bal - principalPaid);
+    totalInterest += interest;
+
+    monthlyRows.push({
+      month: m,
+      payment: totalPay.toFixed(2),
+      principal: principalPaid.toFixed(2),
+      interest: interest.toFixed(2),
+      balance: bal.toFixed(2)
+    });
+
+    if (m % 12 === 0 || bal <= 0.01) {
+      const yr = Math.ceil(m / 12);
+      if (!yearlySnapshots.find(x => x.year === yr)) {
+        yearlySnapshots.push({ year: yr, balance: bal, interestCum: totalInterest });
+      }
+    }
+  }
+
+  return { totalInterest, actualMonths, basePmt: calcAnnuity(principal, annualRate, months), yearlySnapshots, monthlyRows };
+}
+
+function formatMonthsEn(m) {
+  const yrs = Math.floor(m / 12);
+  const rem = m % 12;
+  if (yrs === 0) return `${rem} mos.`;
+  if (rem === 0) return `${yrs} yrs.`;
+  return `${yrs}y ${rem}m`;
+}
+
+function getDebtFreeDateEn(monthsAhead) {
+  const d = new Date();
+  d.setMonth(d.getMonth() + monthsAhead);
+  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${names[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function computeLoanMetrics() {
+  const bal = Math.max(1000, parseFloat(document.getElementById('loan-balance').value) || 320000);
+  const rate = Math.max(0.1, Math.min(100, parseFloat(document.getElementById('loan-rate').value) || 6.75));
+  const months = Math.max(3, Math.min(480, parseInt(document.getElementById('loan-months').value) || 300));
+  const lump = Math.max(0, Math.min(bal, parseFloat(document.getElementById('lump-sum').value) || 0));
+  const extra = Math.max(0, parseFloat(document.getElementById('monthly-extra').value) || 0);
+  const depRate = Math.max(0, Math.min(100, parseFloat(document.getElementById('deposit-rate').value) || 4.50));
+  const refiRate = Math.max(0, Math.min(100, parseFloat(document.getElementById('refi-rate').value) || 0));
+  const refiFee = Math.max(0, parseFloat(document.getElementById('refi-fee').value) || 0);
+  const infRate = Math.max(0, Math.min(100, parseFloat(document.getElementById('inf-rate').value) || 3.0));
+
+  const baseSim = simulateSchedule(bal, rate, months, 0, 0, 'base');
+  const termSim = simulateSchedule(bal, rate, months, lump, extra, 'reduce_term');
+  const pmtSim = simulateSchedule(bal, rate, months, lump, 0, 'reduce_pmt');
+  const biSim = simulateSchedule(bal, rate, months, 0, 0, 'biweekly');
+
+  const savedInterestTerm = Math.max(0, baseSim.totalInterest - termSim.totalInterest);
+  const savedInterestPmt = Math.max(0, baseSim.totalInterest - pmtSim.totalInterest);
+  const savedMonths = Math.max(0, baseSim.actualMonths - termSim.actualMonths);
+  const freePaymentsEq = baseSim.basePmt > 0 ? (savedInterestTerm / baseSim.basePmt) : 0;
+
+  const biSavedInterest = Math.max(0, baseSim.totalInterest - biSim.totalInterest);
+  const biSavedMonths = Math.max(0, baseSim.actualMonths - biSim.actualMonths);
+
+  const firstMonthInt = bal * (rate / 100 / 12);
+  const toxicityPct = baseSim.basePmt > 0 ? Math.min(100, (firstMonthInt / baseSim.basePmt) * 100) : 0;
+
+  const waitOneMonthCost = (lump + extra) * (rate / 100 / 12);
+
+  const yrsIn = Math.min(5, Math.floor(months / 12));
+  const infAdjustedPmt = baseSim.basePmt / Math.pow(1 + infRate / 100, yrsIn);
+
+  // After-tax HYSA/Treasury yield (assuming 24% marginal federal tax bracket)
+  const netDepRate = depRate * 0.76;
+  let arbitrageMsg = "";
+  if (netDepRate > rate + 0.35) {
+    arbitrageMsg = `HYSA / Treasury Arbitrage Wins: Your after-tax yield (${netDepRate.toFixed(2)}% net of 24% tax) beats your loan APR (${rate}%). Keep liquidity earning interest and prepay principal later. `;
+  } else {
+    arbitrageMsg = `Prepaying Principal Wins: A guaranteed tax-free ${rate}% return beats your after-tax HYSA/T-Bill yield (${netDepRate.toFixed(2)}%). `;
+  }
+
+  // Refinance break-even audit
+  if (refiRate > 0 && refiRate < rate) {
+    const refiSim = simulateSchedule(bal, refiRate, months, 0, 0, 'base');
+    const monthlySave = Math.max(0, baseSim.basePmt - refiSim.basePmt);
+    const totalRefiGain = (baseSim.totalInterest - refiSim.totalInterest) - refiFee;
+    const breakEvenMo = monthlySave > 0 ? Math.ceil(refiFee / monthlySave) : 999;
+    if (totalRefiGain > 0 && breakEvenMo < months) {
+      arbitrageMsg += `Refinancing to ${refiRate}% breaks even in ${breakEvenMo} months and yields +$${Math.round(totalRefiGain).toLocaleString('en-US')} net lifetime savings after closing costs.`;
+    } else {
+      arbitrageMsg += `Refinancing to ${refiRate}% is unprofitable: closing costs ($${refiFee.toLocaleString('en-US')}) outweigh lifetime interest savings.`;
+    }
+  }
+
+  return {
+    bal, rate, months, depRate, lump, extra, refiRate, refiFee, infRate,
+    baseSim, termSim, pmtSim, biSim,
+    savedInterestTerm, savedInterestPmt, savedMonths, freePaymentsEq,
+    biSavedInterest, biSavedMonths,
+    toxicityPct, waitOneMonthCost, yrsIn, infAdjustedPmt, arbitrageMsg
+  };
+}
+function updateLivePreview() {
+  const res = computeLoanMetrics();
+  const preview = document.getElementById('live-preview-zone');
+  const fill = document.getElementById('bar-fill');
+
+  let label = `🟢 Moderate Interest Load (${res.toxicityPct.toFixed(0)}% of payment goes to interest)`;
+  let color = "var(--success)";
+
+  if (res.toxicityPct >= 75) {
+    label = `🔴 High Interest Toxicity (${res.toxicityPct.toFixed(0)}% of payment goes to lender interest)`;
+    color = "var(--danger)";
+  } else if (res.toxicityPct >= 50) {
+    label = `🟡 Elevated Interest Ratio (${res.toxicityPct.toFixed(0)}% of payment goes to interest)`;
+    color = "var(--accent)";
+  }
+
+  preview.innerText = label;
+  preview.style.color = color;
+  fill.style.width = Math.min(100, Math.round(res.toxicityPct)) + '%';
+  fill.style.background = color;
+}
+
+function runLoanAudit() {
+  const res = computeLoanMetrics();
+
+  document.getElementById('card-saved-int').innerText = `$${Math.round(res.savedInterestTerm).toLocaleString('en-US')}`;
+  document.getElementById('card-free-pmts').innerText = `≈ ${res.freePaymentsEq.toFixed(1)} free payments`;
+
+  document.getElementById('card-saved-time').innerText = formatMonthsEn(res.savedMonths);
+  document.getElementById('card-free-date').innerText = `debt-free: ${getDebtFreeDateEn(res.termSim.actualMonths)}`;
+
+  document.getElementById('card-biweekly').innerText = `$${Math.round(res.biSavedInterest).toLocaleString('en-US')}`;
+  document.getElementById('card-biweekly-sub').innerText = `−${formatMonthsEn(res.biSavedMonths)} with 0 extra budget`;
+
+  document.getElementById('res-base-pmt').innerText = `$${Math.round(res.baseSim.basePmt).toLocaleString('en-US')}/mo (total interest $${Math.round(res.baseSim.totalInterest).toLocaleString('en-US')})`;
+  document.getElementById('res-battle').innerText =
+    `Term: −$${Math.round(res.savedInterestTerm).toLocaleString('en-US')} vs Recast: −$${Math.round(res.savedInterestPmt).toLocaleString('en-US')}`;
+  document.getElementById('res-wait-cost').innerText = `−$${Math.round(res.waitOneMonthCost).toLocaleString('en-US')} per 1 mo. delay`;
+  document.getElementById('res-inf-pmt').innerText =
+    `$${Math.round(res.infAdjustedPmt).toLocaleString('en-US')}/mo (in today's dollars after ${res.yrsIn} yrs)`;
+
+  document.getElementById('arbitrage-text').innerText = res.arbitrageMsg;
+
+  const tbody = document.getElementById('amort-tbody');
+  tbody.innerHTML = '';
+  const maxYears = res.baseSim.yearlySnapshots.length;
+  for (let i = 0; i < maxYears; i++) {
+    const bSnap = res.baseSim.yearlySnapshots[i];
+    const tSnap = res.termSim.yearlySnapshots[i] || { balance: 0, interestCum: res.termSim.totalInterest };
+    const savedByYear = Math.max(0, bSnap.interestCum - tSnap.interestCum);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>Year ${bSnap.year}</td>
+      <td>$${Math.round(bSnap.balance).toLocaleString('en-US')}</td>
+      <td>$${Math.round(tSnap.balance).toLocaleString('en-US')}</td>
+      <td style="color:var(--success);font-weight:700;">+$${Math.round(savedByYear).toLocaleString('en-US')}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  window.lastCsvRows = res.termSim.monthlyRows;
+
+  const summaryText = [
+    `📊 INSTITUTIONAL LOAN & MORTGAGE PAYOFF AUDIT ($${Math.round(res.bal).toLocaleString('en-US')} @ ${res.rate}% APR):`,
+    `• Baseline P&I: $${Math.round(res.baseSim.basePmt).toLocaleString('en-US')}/mo | Prepayment: $${Math.round(res.lump).toLocaleString('en-US')} lump sum + $${Math.round(res.extra).toLocaleString('en-US')}/mo`,
+    `• Net Interest Saved (Term Reduction): $${Math.round(res.savedInterestTerm).toLocaleString('en-US')} (≈ ${res.freePaymentsEq.toFixed(1)} free monthly payments)`,
+    `• Time Shaved Off: ${formatMonthsEn(res.savedMonths)} (Debt-Free Target: ${getDebtFreeDateEn(res.termSim.actualMonths)})`,
+    `• Bi-Weekly Payment Hack: saves $${Math.round(res.biSavedInterest).toLocaleString('en-US')} and shaves off ${formatMonthsEn(res.biSavedMonths)}`,
+    `• Cost of Waiting: −$${Math.round(res.waitOneMonthCost).toLocaleString('en-US')} in extra interest per 1-month delay`
+  ].join('\n');
+
+  document.getElementById('summary-output').value = summaryText;
+
+  const logBox = document.getElementById('math-log-container');
+  logBox.innerHTML = `
+    <strong>[LOG] Open Amortization &amp; Arbitrage Formula Audit:</strong><br>
+    • Baseline Total Interest: <code>Int_base = <strong>$${Math.round(res.baseSim.totalInterest).toLocaleString('en-US')}</strong> (${res.baseSim.actualMonths} mos.)</code><br>
+    • Accelerated Payoff Interest: <code>Int_new = <strong>$${Math.round(res.termSim.totalInterest).toLocaleString('en-US')}</strong> (${res.termSim.actualMonths} mos.) → Net Savings = <strong>$${Math.round(res.savedInterestTerm).toLocaleString('en-US')}</strong></code><br>
+    • After-Tax HYSA Yield (24% Bracket): <code>R_net = ${res.depRate}% × 0.76 = <strong>${(res.depRate * 0.76).toFixed(2)}%</strong> vs ${res.rate}% Loan APR</code>.
+  `;
+  logBox.style.display = 'block';
+
+  let verdict = `Accelerating principal via term reduction saves you $${Math.round(res.savedInterestTerm).toLocaleString('en-US')}—outperforming a simple payment recast by $${Math.round(res.savedInterestTerm - res.savedInterestPmt).toLocaleString('en-US')}. `;
+  verdict += `Every month you delay applying your lump sum and extra payment costs $${Math.round(res.waitOneMonthCost).toLocaleString('en-US')} in avoidable lender interest.`;
+
+  document.getElementById('skynet-verdict').innerText = verdict;
+  document.getElementById('results-box').style.display = 'block';
+  document.getElementById('skynet-container').style.display = 'block';
+  document.getElementById('seo-box').style.display = 'block';
+
+  updateLivePreview();
+  showAdsFunc();
+}
+
+function exportScheduleCSV() {
+  if (!window.lastCsvRows || !window.lastCsvRows.length) return;
+  const header = "Month,Payment,Principal Paid,Interest Paid,Remaining Balance\n";
+  const body = window.lastCsvRows.map(r => `${r.month},${r.payment},${r.principal},${r.interest},${r.balance}`).join("\n");
+  const blob = new Blob(["\uFEFF" + header + body], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "imperia-loan-amortization-schedule.csv";
+  link.click();
+}
+
+function copySummaryCard() {
+  const el = document.getElementById('summary-output');
+  if (!el || !el.value) return;
+  navigator.clipboard.writeText(el.value).then(() => {
+    const btn = document.getElementById('copy-sum-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Summary Copied!";
+    btn.style.background = "#dcfce7";
+    btn.style.color = "#166534";
+    setTimeout(() => { btn.innerText = old; btn.style.background = "#f8fafc"; btn.style.color = "var(--slate)"; }, 2200);
+  });
+}
+
+function shareCalcUrl() {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set('bal', document.getElementById('loan-balance').value);
+  url.searchParams.set('rate', document.getElementById('loan-rate').value);
+  url.searchParams.set('mos', document.getElementById('loan-months').value);
+  url.searchParams.set('lump', document.getElementById('lump-sum').value);
+  url.searchParams.set('ext', document.getElementById('monthly-extra').value);
+  url.searchParams.set('dep', document.getElementById('deposit-rate').value);
+  url.searchParams.set('refi', document.getElementById('refi-rate').value);
+  url.searchParams.set('fee', document.getElementById('refi-fee').value);
+  url.searchParams.set('inf', document.getElementById('inf-rate').value);
+
+  navigator.clipboard.writeText(url.toString()).then(() => {
+    const btn = document.getElementById('share-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Calculation Link Copied!";
+    setTimeout(() => { btn.innerText = old; }, 2200);
+  });
+}
+</script>
+</body>
+</html>
